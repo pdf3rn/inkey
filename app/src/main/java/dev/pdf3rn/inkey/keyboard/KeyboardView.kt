@@ -100,7 +100,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -239,7 +239,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 if (key.hint.isNotEmpty()) {
                     hintPaint.color = t.hintText
                     hintPaint.textSize = 10.5f * density
-                    canvas.drawText(key.hint, k.rect.right - 7 * density, k.rect.top + 13 * density, hintPaint)
+                    canvas.drawText(key.hint, k.rect.right - 5 * density, k.rect.top + 13 * density, hintPaint)
                 }
             }
         }

@@ -53,7 +53,7 @@ class InkeyIME : InputMethodService(),
     EmojiPanel.Listener,
     VoiceInput.Callback {
 
-    private enum class Page { LETTERS, SYMBOLS, SYMBOLS_MORE, NUMBERS }
+    private enum class Page { LETTERS, SYMBOLS, SYMBOLS_MORE, NUMBERS, PHONE_SYMBOLS }
     private enum class Panel { NONE, EMOJI, CLIPBOARD }
 
     private lateinit var prefs: Prefs
@@ -429,6 +429,7 @@ class InkeyIME : InputMethodService(),
             Page.SYMBOLS -> Layouts.symbols(fieldMode, backLabel())
             Page.SYMBOLS_MORE -> Layouts.symbolsMore(fieldMode, backLabel())
             Page.NUMBERS -> Layouts.numbers(pad)
+            Page.PHONE_SYMBOLS -> Layouts.phoneSymbols(getString(R.string.pause), getString(R.string.wait))
         }
         keyboard.layout = l
         keyboard.shift = shift
@@ -492,7 +493,12 @@ class InkeyIME : InputMethodService(),
     override fun onKey(key: Key) {
         when (key.code) {
             Codes.SHIFT -> toggleShift()
-            Codes.SYMBOLS -> { finishWord(false); page = Page.SYMBOLS; symbolTyped = false; showPage() }
+            Codes.SYMBOLS -> {
+                finishWord(false)
+                page = if (basePage == Page.NUMBERS && pad == Layouts.Pad.PHONE) Page.PHONE_SYMBOLS else Page.SYMBOLS
+                symbolTyped = false
+                showPage()
+            }
             Codes.SYMBOLS_MORE -> { page = Page.SYMBOLS_MORE; showPage() }
             Codes.ALPHA -> { page = basePage; showPage(); updateAutoShift() }
             Codes.ENTER -> handleEnter()

@@ -127,6 +127,7 @@ object Layouts {
     fun numbers(pad: Pad): Layout {
         fun k(c: String, popup: String = "") = Key(c[0].code, c, width = 1f, popup = popup)
         if (pad == Pad.NUMBER) return numberPad()
+        if (pad == Pad.PHONE) return phonePad()
         // The right-hand column and the bottom-left key change with the kind of field.
         val (r1, r2, bottomLeft) = when (pad) {
             Pad.PHONE -> Triple(k("(", ")"), k("+"), k("*", "#"))
@@ -151,27 +152,46 @@ object Layouts {
         return Layout("numbers-${pad.name.lowercase()}", rows, isLetters = false)
     }
 
-    /**
-     * The pad for number fields: operators on the left, digits in the middle, editing keys on
-     * the right, and a key to reach every symbol.
-     */
+    private fun digit(c: String, hint: String = "", popup: String = "") =
+        Key(c[0].code, c, popup = popup, hint = hint)
+
+    private val padDelete get() = Key(Codes.DELETE, "", style = KeyStyle.SPECIAL, repeatable = true)
+    private val padSpace get() = Key(Codes.SPACE, "", style = KeyStyle.SPACE)
+    private val padEnter get() = Key(Codes.ENTER, "", style = KeyStyle.ACTION)
+
+    /** Number fields: digits, with - , . and the editing keys around them. */
     private fun numberPad(): Layout {
-        fun k(c: String, popup: String = "", style: KeyStyle = KeyStyle.NORMAL) = Key(c[0].code, c, popup = popup, style = style)
-        fun op(c: String, popup: String) = k(c, popup, KeyStyle.SPECIAL)
         val rows = listOf(
-            Row(listOf(op("+", "± ="), k("1"), k("2"), k("3"), op("%", "‰ ° #"))),
-            Row(listOf(op("-", "– _ ~"), k("4"), k("5"), k("6"), Key(Codes.DELETE, "", style = KeyStyle.SPECIAL, repeatable = true))),
-            Row(listOf(op("*", "× ^ •"), k("7"), k("8"), k("9"), Key(Codes.SPACE, "", style = KeyStyle.SPACE))),
-            Row(
-                listOf(
-                    Key(Codes.SYMBOLS, "#+=", style = KeyStyle.SPECIAL),
-                    op("/", "÷ \\ ( ) [ ]"),
-                    k("0", "∞"),
-                    k(".", ", : $ €"),
-                    Key(Codes.ENTER, "", style = KeyStyle.ACTION),
-                ),
-            ),
+            Row(listOf(digit("1"), digit("2"), digit("3"), digit("-", popup = "+ ±"))),
+            Row(listOf(digit("4"), digit("5"), digit("6"), padSpace)),
+            Row(listOf(digit("7"), digit("8"), digit("9"), padDelete)),
+            Row(listOf(digit(","), digit("0"), digit("."), padEnter)),
         )
         return Layout("numbers-number", rows, isLetters = false)
+    }
+
+    /** Phone fields: the dial pad, with the letters of each digit as a hint. */
+    private fun phonePad(): Layout {
+        val rows = listOf(
+            Row(listOf(digit("1"), digit("2", "ABC"), digit("3", "DEF"), digit("-"))),
+            Row(listOf(digit("4", "GHI"), digit("5", "JKL"), digit("6", "MNO"), padSpace)),
+            Row(listOf(digit("7", "PQRS"), digit("8", "TUV"), digit("9", "WXYZ"), padDelete)),
+            Row(listOf(Key(Codes.SYMBOLS, "* #", style = KeyStyle.SPECIAL), digit("0", "+", "+"), digit("."), padEnter)),
+        )
+        return Layout("numbers-phone", rows, isLetters = false)
+    }
+
+    /**
+     * The second page of the dial pad. Pause and wait type the characters dialers use for
+     * them: a comma waits a moment, a semicolon waits until you confirm.
+     */
+    fun phoneSymbols(pause: String, wait: String): Layout {
+        val rows = listOf(
+            Row(listOf(digit("("), digit("/"), digit(")"), digit("-"))),
+            Row(listOf(digit("N"), Key(','.code, pause), digit(","), padSpace)),
+            Row(listOf(digit("*"), Key(';'.code, wait), digit("#"), padDelete)),
+            Row(listOf(Key(Codes.ALPHA, "123", style = KeyStyle.SPECIAL), digit("+"), digit("."), padEnter)),
+        )
+        return Layout("phone-symbols", rows, isLetters = false)
     }
 }
