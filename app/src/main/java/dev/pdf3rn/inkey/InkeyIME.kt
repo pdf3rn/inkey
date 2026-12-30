@@ -176,6 +176,7 @@ class InkeyIME : InputMethodService(),
         strip.applyTheme(theme)
         keyboard.theme = theme
         keyboard.rowHeightDp = prefs.rowHeightDp()
+        keyboard.overflowTop = 44 * resources.displayMetrics.density
         keyboard.previewEnabled = prefs.keyPreview
         keyboard.trailEnabled = prefs.gestureTrail
         emojiPanel?.applyTheme(theme)

@@ -80,6 +80,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     var swipeEnabled = true
     var previewEnabled = true
     var trailEnabled = true
+    /** How far previews may draw above the keys, over the suggestion bar. */
+    var overflowTop = 0f
     var rowHeightDp = 55
         set(v) {
             field = v
@@ -262,8 +264,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val w = k.rect.width() + 12 * density
         val h = rowPx * 1.05f
         val left = (k.rect.centerX() - w / 2).coerceIn(0f, width - w)
-        val bottom = k.rect.top - 4 * density
-        val rect = RectF(left, bottom - h, left + w, bottom)
+        var bottom = k.rect.top - 4 * density
+        val top = max(bottom - h, -overflowTop)
+        if (bottom - top < MIN_BUBBLE_DP * density) bottom = top + MIN_BUBBLE_DP * density
+        val rect = RectF(left, top, left + w, bottom)
         bubble(canvas, rect)
         var label = k.key.label
         if (k.key.isLetter && shift != ShiftState.OFF) label = label.uppercase()
@@ -389,8 +393,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         var left = k.rect.centerX() - cell / 2
         if (left + w > width - padSide) left = width - padSide - w
         if (left < padSide) left = padSide
-        val bottom = k.rect.top - 3 * density
-        p.popupRect = RectF(left, bottom - h, left + w, bottom)
+        var bottom = k.rect.top - 3 * density
+        val top = max(bottom - h, -overflowTop)
+        if (bottom - top < MIN_BUBBLE_DP * density) bottom = top + MIN_BUBBLE_DP * density
+        p.popupRect = RectF(left, top, left + w, bottom)
         p.popupIndex = 0
         updatePopupIndex(p)
         listener.onKeyDown(k.key)
@@ -500,5 +506,6 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         private const val SLIDE_START = 0.6f
         private const val SWIPE_START = 0.55f
         private const val TRAIL_POINTS = 80
+        private const val MIN_BUBBLE_DP = 42
     }
 }
