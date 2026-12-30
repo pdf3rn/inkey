@@ -82,6 +82,10 @@ class InkeyIME : InputMethodService(),
     private var fieldMode = FieldMode()
     private var page = Page.LETTERS
     private var pad = Layouts.Pad.NUMBER
+    /** The page the symbols pages go back to: letters, or the number pad in number fields. */
+    private var basePage = Page.LETTERS
+
+    private fun backLabel() = if (basePage == Page.NUMBERS) "123" else "ABC"
     private var panel = Panel.NONE
     private var shift = ShiftState.OFF
     private var lastShiftTap = 0L
@@ -334,6 +338,7 @@ class InkeyIME : InputMethodService(),
             InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_DATETIME, InputType.TYPE_CLASS_PHONE -> Page.NUMBERS
             else -> Page.LETTERS
         }
+        basePage = page
         shift = ShiftState.OFF
         showPage()
         updateEnterKey(info)
@@ -421,8 +426,8 @@ class InkeyIME : InputMethodService(),
     private fun showPage() {
         val l = when (page) {
             Page.LETTERS -> Layouts.letters(language, fieldMode, prefs.numberRow)
-            Page.SYMBOLS -> Layouts.symbols(fieldMode)
-            Page.SYMBOLS_MORE -> Layouts.symbolsMore(fieldMode)
+            Page.SYMBOLS -> Layouts.symbols(fieldMode, backLabel())
+            Page.SYMBOLS_MORE -> Layouts.symbolsMore(fieldMode, backLabel())
             Page.NUMBERS -> Layouts.numbers(pad)
         }
         keyboard.layout = l
@@ -489,7 +494,7 @@ class InkeyIME : InputMethodService(),
             Codes.SHIFT -> toggleShift()
             Codes.SYMBOLS -> { finishWord(false); page = Page.SYMBOLS; symbolTyped = false; showPage() }
             Codes.SYMBOLS_MORE -> { page = Page.SYMBOLS_MORE; showPage() }
-            Codes.ALPHA -> { page = Page.LETTERS; showPage(); updateAutoShift() }
+            Codes.ALPHA -> { page = basePage; showPage(); updateAutoShift() }
             Codes.ENTER -> handleEnter()
             Codes.EMOJI -> openPanel(Panel.EMOJI)
             Codes.SPACE -> handleSpace()
@@ -598,7 +603,7 @@ class InkeyIME : InputMethodService(),
             }
             lastSpace = now
         }
-        if ((page == Page.SYMBOLS || page == Page.SYMBOLS_MORE) && symbolTyped) {
+        if ((page == Page.SYMBOLS || page == Page.SYMBOLS_MORE) && symbolTyped && basePage == Page.LETTERS) {
             page = Page.LETTERS
             showPage()
         }

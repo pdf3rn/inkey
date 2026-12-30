@@ -97,7 +97,7 @@ object Layouts {
     private fun chars(s: String, popups: Map<Char, String> = emptyMap()): List<Key> =
         s.map { Key(it.code, it.toString(), popup = popups[it] ?: "") }
 
-    fun symbols(mode: FieldMode): Layout {
+    fun symbols(mode: FieldMode, backLabel: String = "ABC"): Layout {
         val popups = mapOf(
             '1' to "¹½⅓¼", '2' to "²⅔", '3' to "³¾", '0' to "°ⁿ∅", '$' to "€£¥¢₿",
             '-' to "–—_·", '(' to "[{<", ')' to "]}>", '!' to "¡", '?' to "¿", '"' to "“”«»", '\'' to "‘’", '%' to "‰",
@@ -106,17 +106,17 @@ object Layouts {
             Row(chars("1234567890", popups)),
             Row(chars("@#\$_&-+()/", popups)),
             Row(listOf(Key(Codes.SYMBOLS_MORE, "=\\<", width = 1.5f, style = KeyStyle.SPECIAL)) + chars("*\"':;!?", popups) + deleteKey),
-            bottomRow(Key(Codes.ALPHA, "ABC", width = 1.5f, style = KeyStyle.SPECIAL), mode),
+            bottomRow(Key(Codes.ALPHA, backLabel, width = 1.5f, style = KeyStyle.SPECIAL), mode),
         )
         return Layout("symbols", rows, isLetters = false)
     }
 
-    fun symbolsMore(mode: FieldMode): Layout {
+    fun symbolsMore(mode: FieldMode, backLabel: String = "ABC"): Layout {
         val rows = listOf(
             Row(chars("~`|•√π÷×¶∆")),
             Row(chars("£€¥¢^°={}\\")),
             Row(listOf(Key(Codes.SYMBOLS, "?123", width = 1.5f, style = KeyStyle.SPECIAL)) + chars("%©®™✓[]") + deleteKey),
-            bottomRow(Key(Codes.ALPHA, "ABC", width = 1.5f, style = KeyStyle.SPECIAL), mode),
+            bottomRow(Key(Codes.ALPHA, backLabel, width = 1.5f, style = KeyStyle.SPECIAL), mode),
         )
         return Layout("symbols-more", rows, isLetters = false)
     }
@@ -126,6 +126,7 @@ object Layouts {
 
     fun numbers(pad: Pad): Layout {
         fun k(c: String, popup: String = "") = Key(c[0].code, c, width = 1f, popup = popup)
+        if (pad == Pad.NUMBER) return numberPad()
         // The right-hand column and the bottom-left key change with the kind of field.
         val (r1, r2, bottomLeft) = when (pad) {
             Pad.PHONE -> Triple(k("(", ")"), k("+"), k("*", "#"))
@@ -148,5 +149,29 @@ object Layouts {
             ),
         )
         return Layout("numbers-${pad.name.lowercase()}", rows, isLetters = false)
+    }
+
+    /**
+     * The pad for number fields: operators on the left, digits in the middle, editing keys on
+     * the right, and a key to reach every symbol.
+     */
+    private fun numberPad(): Layout {
+        fun k(c: String, popup: String = "", style: KeyStyle = KeyStyle.NORMAL) = Key(c[0].code, c, popup = popup, style = style)
+        fun op(c: String, popup: String) = k(c, popup, KeyStyle.SPECIAL)
+        val rows = listOf(
+            Row(listOf(op("+", "± ="), k("1"), k("2"), k("3"), op("%", "‰ ° #"))),
+            Row(listOf(op("-", "– _ ~"), k("4"), k("5"), k("6"), Key(Codes.DELETE, "", style = KeyStyle.SPECIAL, repeatable = true))),
+            Row(listOf(op("*", "× ^ •"), k("7"), k("8"), k("9"), Key(Codes.SPACE, "", style = KeyStyle.SPACE))),
+            Row(
+                listOf(
+                    Key(Codes.SYMBOLS, "#+=", style = KeyStyle.SPECIAL),
+                    op("/", "÷ \\ ( ) [ ]"),
+                    k("0", "∞"),
+                    k(".", ", : $ €"),
+                    Key(Codes.ENTER, "", style = KeyStyle.ACTION),
+                ),
+            ),
+        )
+        return Layout("numbers-number", rows, isLetters = false)
     }
 }
