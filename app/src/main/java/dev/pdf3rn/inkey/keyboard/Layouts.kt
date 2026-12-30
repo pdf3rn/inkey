@@ -104,7 +104,7 @@ object Layouts {
         )
         val rows = listOf(
             Row(chars("1234567890", popups)),
-            Row(chars("@#$_&-+()/", popups)),
+            Row(chars("@#\$_&-+()/", popups)),
             Row(listOf(Key(Codes.SYMBOLS_MORE, "=\\<", width = 1.5f, style = KeyStyle.SPECIAL)) + chars("*\"':;!?", popups) + deleteKey),
             bottomRow(Key(Codes.ALPHA, "ABC", width = 1.5f, style = KeyStyle.SPECIAL), mode),
         )
