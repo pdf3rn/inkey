@@ -13,7 +13,9 @@ import android.os.Vibrator
 import android.text.InputType
 import android.view.Gravity
 import android.view.KeyEvent
+import android.graphics.Outline
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -142,10 +144,77 @@ class InkeyIME : InputMethodService(),
         content.addView(keyboardRow, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         r.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         root = r
+
+        // Like other keyboards, the input view fills the whole window and the keys sit at the
+        // bottom. The space above stays transparent and lets touches through (see onComputeInsets).
+        // A window only as tall as the keys gets drawn twice in some phones' recent apps view.
+        val o = LinearLayout(ctx)
+        o.orientation = LinearLayout.VERTICAL
+        o.gravity = Gravity.BOTTOM
+        o.clipChildren = false
+        o.clipToPadding = false
+        o.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRect(0, visibleTop.coerceAtLeast(0), view.width, view.height)
+            }
+        }
+        o.addView(r, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        outer = o
         emojiPanel = null
         clipboardPanel = null
         applySettings()
-        return r
+        updateWindowLayout()
+        return o
+    }
+
+    private var outer: LinearLayout? = null
+    private var visibleTop = 0
+
+    override fun updateFullscreenMode() {
+        super.updateFullscreenMode()
+        updateWindowLayout()
+    }
+
+    /** Makes the keyboard window, its input area and the input view as tall as the screen. */
+    private fun updateWindowLayout() {
+        val w = window?.window ?: return
+        val attrs = w.attributes
+        if (attrs.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+            attrs.height = ViewGroup.LayoutParams.MATCH_PARENT
+            w.attributes = attrs
+        }
+        val view = outer ?: return
+        val height = if (isFullscreenMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
+        w.findViewById<View>(android.R.id.inputArea)?.let { area ->
+            when (val lp = area.layoutParams) {
+                is LinearLayout.LayoutParams -> { lp.height = height; lp.gravity = Gravity.BOTTOM; area.layoutParams = lp }
+                is FrameLayout.LayoutParams -> { lp.height = height; lp.gravity = Gravity.BOTTOM; area.layoutParams = lp }
+                null -> {}
+                else -> { lp.height = height; area.layoutParams = lp }
+            }
+        }
+        view.layoutParams?.let { lp ->
+            if (lp.height != height) {
+                lp.height = height
+                view.layoutParams = lp
+            }
+        }
+    }
+
+    override fun onComputeInsets(outInsets: InputMethodService.Insets) {
+        super.onComputeInsets(outInsets)
+        val o = outer ?: return
+        val panel = root ?: return
+        if (!o.isShown || o.height == 0 || panel.height == 0) return
+        val top = o.height - panel.height
+        outInsets.contentTopInsets = top
+        outInsets.visibleTopInsets = top
+        outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(0, top, o.width, o.height)
+        if (top != visibleTop) {
+            visibleTop = top
+            o.invalidateOutline()
+        }
     }
 
     /** The narrow column next to the keys in one-handed mode. */
@@ -179,7 +248,8 @@ class InkeyIME : InputMethodService(),
         strip.applyTheme(theme)
         keyboard.theme = theme
         keyboard.rowHeightDp = prefs.rowHeightDp()
-        keyboard.overflowTop = 44 * resources.displayMetrics.density
+        // The window above the keys is free, so previews may rise above the suggestion bar too.
+        keyboard.overflowTop = 200 * resources.displayMetrics.density
         keyboard.previewEnabled = prefs.keyPreview
         keyboard.trailEnabled = prefs.gestureTrail
         emojiPanel?.applyTheme(theme)
