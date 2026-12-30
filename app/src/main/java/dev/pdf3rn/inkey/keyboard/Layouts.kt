@@ -69,8 +69,8 @@ object Layouts {
         return Row(
             listOf(
                 symbolsKey,
-                Key(Codes.EMOJI, "", style = KeyStyle.SPECIAL),
                 left,
+                Key(Codes.EMOJI, "", style = KeyStyle.SPECIAL),
                 Key(Codes.SPACE, "", width = 4f, style = KeyStyle.SPACE),
                 right,
                 Key(Codes.ENTER, "", width = 1.5f, style = KeyStyle.ACTION),
@@ -121,21 +121,32 @@ object Layouts {
         return Layout("symbols-more", rows, isLetters = false)
     }
 
-    fun numbers(phone: Boolean): Layout {
+    /** The kinds of number pad, picked from the field being edited. */
+    enum class Pad { NUMBER, PHONE, DATE, TIME, DATETIME }
+
+    fun numbers(pad: Pad): Layout {
         fun k(c: String, popup: String = "") = Key(c[0].code, c, width = 1f, popup = popup)
+        // The right-hand column and the bottom-left key change with the kind of field.
+        val (r1, r2, bottomLeft) = when (pad) {
+            Pad.PHONE -> Triple(k("(", ")"), k("+"), k("*", "#"))
+            Pad.DATE -> Triple(k("/", "-."), k("-"), k("."))
+            Pad.TIME -> Triple(k(":", "."), k("-"), k("."))
+            Pad.DATETIME -> Triple(k("/", "-."), k(":"), k("."))
+            Pad.NUMBER -> Triple(k("-"), k(","), k("."))
+        }
         val rows = listOf(
-            Row(listOf(k("1"), k("2"), k("3"), k(if (phone) "(" else "-", if (phone) ")" else ""))),
-            Row(listOf(k("4"), k("5"), k("6"), k(if (phone) "+" else ","))),
-            Row(listOf(k("7"), k("8"), k("9"), deleteKey.let { Key(it.code, "", 1f, KeyStyle.SPECIAL, repeatable = true) })),
+            Row(listOf(k("1"), k("2"), k("3"), r1)),
+            Row(listOf(k("4"), k("5"), k("6"), r2)),
+            Row(listOf(k("7"), k("8"), k("9"), Key(Codes.DELETE, "", 1f, KeyStyle.SPECIAL, repeatable = true))),
             Row(
                 listOf(
-                    k(if (phone) "*" else ".", if (phone) "#" else ""),
-                    k("0", if (phone) "+" else ""),
+                    bottomLeft,
+                    k("0", if (pad == Pad.PHONE) "+" else ""),
                     Key(Codes.SPACE, "", 1f, KeyStyle.SPACE),
                     Key(Codes.ENTER, "", 1f, KeyStyle.ACTION),
                 ),
             ),
         )
-        return Layout(if (phone) "phone" else "numbers", rows, isLetters = false)
+        return Layout("numbers-${pad.name.lowercase()}", rows, isLetters = false)
     }
 }

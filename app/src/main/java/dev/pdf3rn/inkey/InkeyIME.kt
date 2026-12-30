@@ -51,7 +51,7 @@ class InkeyIME : InputMethodService(),
     EmojiPanel.Listener,
     VoiceInput.Callback {
 
-    private enum class Page { LETTERS, SYMBOLS, SYMBOLS_MORE, NUMBERS, PHONE }
+    private enum class Page { LETTERS, SYMBOLS, SYMBOLS_MORE, NUMBERS }
     private enum class Panel { NONE, EMOJI, CLIPBOARD }
 
     private lateinit var prefs: Prefs
@@ -79,6 +79,7 @@ class InkeyIME : InputMethodService(),
     private var language = Language.ES
     private var fieldMode = FieldMode()
     private var page = Page.LETTERS
+    private var pad = Layouts.Pad.NUMBER
     private var panel = Panel.NONE
     private var shift = ShiftState.OFF
     private var lastShiftTap = 0L
@@ -243,9 +244,17 @@ class InkeyIME : InputMethodService(),
         multiLine = info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
         suggestionsAllowed = prefs.suggestions && wordFeatures && !noSuggestions
 
+        pad = when (cls) {
+            InputType.TYPE_CLASS_PHONE -> Layouts.Pad.PHONE
+            InputType.TYPE_CLASS_DATETIME -> when (variation) {
+                InputType.TYPE_DATETIME_VARIATION_DATE -> Layouts.Pad.DATE
+                InputType.TYPE_DATETIME_VARIATION_TIME -> Layouts.Pad.TIME
+                else -> Layouts.Pad.DATETIME
+            }
+            else -> Layouts.Pad.NUMBER
+        }
         page = when (cls) {
-            InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_DATETIME -> Page.NUMBERS
-            InputType.TYPE_CLASS_PHONE -> Page.PHONE
+            InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_DATETIME, InputType.TYPE_CLASS_PHONE -> Page.NUMBERS
             else -> Page.LETTERS
         }
         shift = ShiftState.OFF
@@ -337,8 +346,7 @@ class InkeyIME : InputMethodService(),
             Page.LETTERS -> Layouts.letters(language, fieldMode, prefs.numberRow)
             Page.SYMBOLS -> Layouts.symbols(fieldMode)
             Page.SYMBOLS_MORE -> Layouts.symbolsMore(fieldMode)
-            Page.NUMBERS -> Layouts.numbers(phone = false)
-            Page.PHONE -> Layouts.numbers(phone = true)
+            Page.NUMBERS -> Layouts.numbers(pad)
         }
         keyboard.layout = l
         keyboard.shift = shift
