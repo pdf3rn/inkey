@@ -65,4 +65,6 @@
     <string name="next">Sig.</string>
     <string name="done">Listo</string>
     <string name="close">Cerrar</string>
+    <string name="incognito">Incógnito</string>
+    <string name="incognito_on">Incógnito: acá Inkey no aprende palabras ni guarda lo que copiás.</string>
 </resources>

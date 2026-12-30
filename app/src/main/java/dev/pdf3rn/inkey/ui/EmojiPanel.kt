@@ -45,6 +45,9 @@ class EmojiPanel(
     private var theme = InkeyTheme.light
     private var selected = 0
 
+    /** In incognito fields recent emoji are not saved. */
+    var incognito = false
+
     private val recentIcon = "🕘"
 
     private val adapter = object : BaseAdapter() {
@@ -128,6 +131,7 @@ class EmojiPanel(
         prefs.getString(RECENTS, "")!!.split('\n').filter { it.isNotEmpty() }
 
     private fun remember(e: String) {
+        if (incognito) return
         val list = (listOf(e) + recents().filter { it != e }).take(MAX_RECENTS)
         prefs.edit().putString(RECENTS, list.joinToString("\n")).apply()
     }

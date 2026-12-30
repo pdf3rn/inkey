@@ -18,6 +18,9 @@ class ClipboardHistory(context: Context, private val prefs: SharedPreferences) {
 
     private val clipboard = context.getSystemService(ClipboardManager::class.java)
     var enabled = true
+
+    /** True while an incognito field is being edited: copies are not kept. */
+    var paused = false
     var onChange: (() -> Unit)? = null
 
     private val listener = ClipboardManager.OnPrimaryClipChangedListener { capture() }
@@ -31,7 +34,7 @@ class ClipboardHistory(context: Context, private val prefs: SharedPreferences) {
     }
 
     private fun capture() {
-        if (!enabled) return
+        if (!enabled || paused) return
         val clip = try { clipboard?.primaryClip } catch (e: SecurityException) { null } ?: return
         if (isSensitive(clip.description)) return
         if (clip.itemCount == 0) return

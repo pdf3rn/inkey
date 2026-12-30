@@ -69,4 +69,6 @@
     <string name="next">Next</string>
     <string name="done">Done</string>
     <string name="close">Close</string>
+    <string name="incognito">Incognito</string>
+    <string name="incognito_on">Incognito: Inkey doesn't learn words or keep what you copy here.</string>
 </resources>

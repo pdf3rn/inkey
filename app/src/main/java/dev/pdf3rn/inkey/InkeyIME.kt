@@ -91,6 +91,8 @@ class InkeyIME : InputMethodService(),
     private var wordFeatures = true
     private var multiLine = false
     private var symbolTyped = false
+    /** The field asked not to learn from what is typed (incognito tabs, private chats). */
+    private var incognito = false
 
     // ---------------------------------------------------------------- lifecycle
 
@@ -231,6 +233,10 @@ class InkeyIME : InputMethodService(),
         val email = variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
         val url = variation == InputType.TYPE_TEXT_VARIATION_URI
         val noSuggestions = info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0
+        incognito = info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
+        clipboard.paused = incognito
+        emojiPanel?.incognito = incognito
+        strip.setIncognito(incognito)
         fieldMode = FieldMode(email = email, url = url)
         wordFeatures = cls == InputType.TYPE_CLASS_TEXT && !password && !email && !url
         keyboard.swipeEnabled = prefs.gesture && wordFeatures
@@ -336,7 +342,8 @@ class InkeyIME : InputMethodService(),
         }
         keyboard.layout = l
         keyboard.shift = shift
-        keyboard.spaceLabel = getString(if (language == Language.ES) R.string.lang_es else R.string.lang_en)
+        val lang = getString(if (language == Language.ES) R.string.lang_es else R.string.lang_en)
+        keyboard.spaceLabel = if (incognito) "${getString(R.string.incognito)} · $lang" else lang
     }
 
     private fun updateEnterKey(info: EditorInfo) {
@@ -468,7 +475,7 @@ class InkeyIME : InputMethodService(),
         if (autocorrect && prefs.autocorrect && suggestionsAllowed && !composingFromSwipe && s != null) {
             val r = s.suggest(typed)
             r.autoCorrection?.let { out = it }
-            if (r.autoCorrection == null && !r.typedIsWord && learned.seen(typed)) saveLearned()
+            if (r.autoCorrection == null && !r.typedIsWord && !incognito && learned.seen(typed)) saveLearned()
         }
         ic.commitText(out, 1)
         lastCorrection = if (out != typed) Triple(typed, out, "") else null
@@ -541,7 +548,7 @@ class InkeyIME : InputMethodService(),
             if (before == out + trail) {
                 ic.deleteSurroundingText(out.length + trail.length, 0)
                 commit(typed + trail)
-                if (learned.add(typed)) saveLearned()
+                if (!incognito && learned.add(typed)) saveLearned()
                 return
             }
         }
@@ -658,7 +665,7 @@ class InkeyIME : InputMethodService(),
         val ic = currentInputConnection ?: return
         if (composing.isEmpty()) return
         val typed = composing.toString()
-        if (word == typed && suggest?.suggest(typed)?.typedIsWord == false) {
+        if (!incognito && word == typed && suggest?.suggest(typed)?.typedIsWord == false) {
             if (learned.add(typed)) saveLearned()
         }
         ic.commitText(word, 1)
@@ -704,7 +711,8 @@ class InkeyIME : InputMethodService(),
         lastCorrection = null
         val height = keyboard.height.takeIf { it > 0 } ?: keyboard.measuredHeight
         val view: View = when (p) {
-            Panel.EMOJI -> (emojiPanel ?: EmojiPanel(this, prefs.sp, this).also { emojiPanel = it }).also { it.applyTheme(theme); it.open() }
+            Panel.EMOJI -> (emojiPanel ?: EmojiPanel(this, prefs.sp, this).also { emojiPanel = it })
+                .also { it.incognito = incognito; it.applyTheme(theme); it.open() }
             Panel.CLIPBOARD -> (clipboardPanel ?: ClipboardPanel(this, clipboard) { text -> pasteClip(text) }.also { clipboardPanel = it })
                 .also { it.applyTheme(theme); it.refresh() }
             Panel.NONE -> return

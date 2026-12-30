@@ -29,6 +29,9 @@ the system keyboard settings. Long press the space bar to switch.
 | Double tap shift | Caps lock |
 | Delete right after a correction | Puts back what you typed and learns it |
 
+In fields that ask for private typing (incognito tabs, private chats), Inkey shows
+"Incognito" on the space bar and doesn't learn words, keep copies or save recent emoji.
+
 ## Building
 
 ```

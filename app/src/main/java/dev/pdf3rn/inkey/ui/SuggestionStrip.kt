@@ -39,6 +39,7 @@ class SuggestionStrip(context: Context, private val listener: Listener) : FrameL
     private val slots = List(3) { TextView(context) }
     private val dividers = List(2) { View(context) }
     private val buttons = HashMap<Action, ImageView>()
+    private val privateIcon = ImageView(context)
     private var words: List<String> = emptyList()
     private var theme = InkeyTheme.light
 
@@ -48,6 +49,14 @@ class SuggestionStrip(context: Context, private val listener: Listener) : FrameL
         toolbar.orientation = LinearLayout.HORIZONTAL
         toolbar.gravity = Gravity.CENTER_VERTICAL
         toolbar.setPadding((6 * density).toInt(), 0, (6 * density).toInt(), 0)
+        privateIcon.setImageResource(R.drawable.ic_private)
+        privateIcon.scaleType = ImageView.ScaleType.CENTER
+        privateIcon.contentDescription = context.getString(R.string.incognito_on)
+        privateIcon.visibility = View.GONE
+        privateIcon.setOnClickListener {
+            android.widget.Toast.makeText(context, R.string.incognito_on, android.widget.Toast.LENGTH_SHORT).show()
+        }
+        toolbar.addView(privateIcon, LinearLayout.LayoutParams((40 * density).toInt(), LayoutParams.MATCH_PARENT))
         addButton(Action.KEYBOARD, R.drawable.ic_keyboard, R.string.abc)
         addButton(Action.CLIPBOARD, R.drawable.ic_clipboard, R.string.clipboard)
         addButton(Action.ONE_HANDED, R.drawable.ic_one_hand, R.string.one_handed)
@@ -116,6 +125,7 @@ class SuggestionStrip(context: Context, private val listener: Listener) : FrameL
         voiceText.setTextColor(t.stripText)
         buttons.values.forEach { it.imageTintList = ColorStateList.valueOf(t.stripText); it.background = ripple(t) }
         buttons[Action.VOICE]?.imageTintList = ColorStateList.valueOf(t.accent)
+        privateIcon.imageTintList = ColorStateList.valueOf(t.accent)
     }
 
     private fun ripple(t: InkeyTheme): RippleDrawable {
@@ -168,6 +178,11 @@ class SuggestionStrip(context: Context, private val listener: Listener) : FrameL
         voice.visibility = View.VISIBLE
         toolbar.visibility = View.GONE
         suggestions.visibility = View.GONE
+    }
+
+    /** Shows that the field asked for incognito typing. */
+    fun setIncognito(on: Boolean) {
+        privateIcon.visibility = if (on) View.VISIBLE else View.GONE
     }
 
     fun setVoiceAvailable(available: Boolean) {
