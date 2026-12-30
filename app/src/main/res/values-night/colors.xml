@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="inkey_accent">#9A85FF</color>
+    <color name="inkey_settings_bg">#121419</color>
+    <color name="inkey_settings_card">#1E2129</color>
+    <color name="inkey_text">#ECEEF4</color>
+    <color name="inkey_text_secondary">#A0A6B8</color>
+</resources>

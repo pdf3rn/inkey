@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Inkey</string>
+    <string name="subtype_es">Spanish</string>
+    <string name="subtype_en">English (US)</string>
+    <string name="lang_es" translatable="false">Español</string>
+    <string name="lang_en" translatable="false">English</string>
+
+    <string name="setup_title">Set up Inkey</string>
+    <string name="setup_step1">1. Turn on Inkey</string>
+    <string name="setup_step1_done">1. Inkey is on</string>
+    <string name="setup_step2">2. Choose Inkey as your keyboard</string>
+    <string name="setup_step2_done">2. Inkey is your keyboard</string>
+    <string name="setup_try">Try it here</string>
+
+    <string name="section_typing">Typing</string>
+    <string name="section_look">Look</string>
+    <string name="section_extras">Extras</string>
+    <string name="section_about">About</string>
+
+    <string name="pref_suggestions">Show suggestions</string>
+    <string name="pref_autocorrect">Auto-correct</string>
+    <string name="pref_gesture">Swipe typing</string>
+    <string name="pref_gesture_trail">Show swipe trail</string>
+    <string name="pref_autocap">Auto-capitalize</string>
+    <string name="pref_double_space">Double space types a period</string>
+    <string name="pref_number_row">Number row</string>
+    <string name="pref_vibrate">Vibrate on key press</string>
+    <string name="pref_sound">Sound on key press</string>
+    <string name="pref_popup">Show key preview</string>
+    <string name="pref_theme">Theme</string>
+    <string name="theme_auto">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="pref_height">Keyboard height</string>
+    <string name="height_small">Short</string>
+    <string name="height_normal">Normal</string>
+    <string name="height_tall">Tall</string>
+    <string name="pref_clipboard">Clipboard history</string>
+    <string name="pref_clipboard_summary">Keeps what you copy for one hour, pinned items stay.</string>
+    <string name="pref_mic">Allow voice typing</string>
+    <string name="pref_mic_done">Voice typing is allowed</string>
+    <string name="pref_learned">Forget learned words</string>
+    <string name="learned_cleared">Learned words removed</string>
+    <string name="about_text">Inkey %1$s. Word lists come from the wordfreq project (CC BY-SA 4.0).</string>
+
+    <string name="emoji">Emoji</string>
+    <string name="clipboard">Clipboard</string>
+    <string name="clipboard_empty">Text you copy will show up here.</string>
+    <string name="clipboard_clear">Clear</string>
+    <string name="clipboard_off">Clipboard history is off. You can turn it on in Inkey settings.</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="voice">Voice typing</string>
+    <string name="voice_listening">Speak now</string>
+    <string name="voice_unavailable">Voice typing is not available on this device.</string>
+    <string name="voice_error">I couldn\'t hear that. Tap the mic to try again.</string>
+    <string name="voice_permission">Allow the microphone in Inkey settings to type by voice.</string>
+    <string name="one_handed">One-handed mode</string>
+    <string name="settings">Settings</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="full_width">Full width</string>
+    <string name="abc" translatable="false">ABC</string>
+    <string name="delete">Delete</string>
+    <string name="search">Search</string>
+    <string name="go">Go</string>
+    <string name="send">Send</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="close">Close</string>
+</resources>

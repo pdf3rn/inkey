@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="inkey_accent">#6C4DF6</color>
+    <color name="inkey_settings_bg">#F4F5F9</color>
+    <color name="inkey_settings_card">#FFFFFF</color>
+    <color name="inkey_text">#1C1F2A</color>
+    <color name="inkey_text_secondary">#5E6476</color>
+    <color name="ic_launcher_background">#1E1B3A</color>
+</resources>

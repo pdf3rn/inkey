@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtype_es">Español</string>
+    <string name="subtype_en">Inglés (EE. UU.)</string>
+
+    <string name="setup_title">Configurar Inkey</string>
+    <string name="setup_step1">1. Activar Inkey</string>
+    <string name="setup_step1_done">1. Inkey está activado</string>
+    <string name="setup_step2">2. Elegir Inkey como teclado</string>
+    <string name="setup_step2_done">2. Inkey es tu teclado</string>
+    <string name="setup_try">Probalo acá</string>
+
+    <string name="section_typing">Escritura</string>
+    <string name="section_look">Aspecto</string>
+    <string name="section_extras">Extras</string>
+    <string name="section_about">Acerca de</string>
+
+    <string name="pref_suggestions">Mostrar sugerencias</string>
+    <string name="pref_autocorrect">Corrección automática</string>
+    <string name="pref_gesture">Escribir deslizando</string>
+    <string name="pref_gesture_trail">Mostrar el trazo al deslizar</string>
+    <string name="pref_autocap">Mayúscula automática</string>
+    <string name="pref_double_space">Doble espacio escribe un punto</string>
+    <string name="pref_number_row">Fila de números</string>
+    <string name="pref_vibrate">Vibrar al tocar una tecla</string>
+    <string name="pref_sound">Sonido al tocar una tecla</string>
+    <string name="pref_popup">Mostrar la tecla al tocarla</string>
+    <string name="pref_theme">Tema</string>
+    <string name="theme_auto">Según el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="pref_height">Altura del teclado</string>
+    <string name="height_small">Baja</string>
+    <string name="height_normal">Normal</string>
+    <string name="height_tall">Alta</string>
+    <string name="pref_clipboard">Historial del portapapeles</string>
+    <string name="pref_clipboard_summary">Guarda lo que copiás durante una hora; lo fijado se queda.</string>
+    <string name="pref_mic">Permitir dictado por voz</string>
+    <string name="pref_mic_done">El dictado por voz está permitido</string>
+    <string name="pref_learned">Olvidar palabras aprendidas</string>
+    <string name="learned_cleared">Se borraron las palabras aprendidas</string>
+    <string name="about_text">Inkey %1$s. Las listas de palabras vienen del proyecto wordfreq (CC BY-SA 4.0).</string>
+
+    <string name="emoji">Emojis</string>
+    <string name="clipboard">Portapapeles</string>
+    <string name="clipboard_empty">Lo que copies va a aparecer acá.</string>
+    <string name="clipboard_clear">Borrar</string>
+    <string name="clipboard_off">El historial del portapapeles está apagado. Podés activarlo en los ajustes de Inkey.</string>
+    <string name="pin">Fijar</string>
+    <string name="unpin">Soltar</string>
+    <string name="voice">Dictado por voz</string>
+    <string name="voice_listening">Hablá ahora</string>
+    <string name="voice_unavailable">El dictado por voz no está disponible en este dispositivo.</string>
+    <string name="voice_error">No te escuché bien. Tocá el micrófono para intentar de nuevo.</string>
+    <string name="voice_permission">Permití el micrófono en los ajustes de Inkey para dictar.</string>
+    <string name="one_handed">Modo una mano</string>
+    <string name="settings">Ajustes</string>
+    <string name="move_left">Mover a la izquierda</string>
+    <string name="move_right">Mover a la derecha</string>
+    <string name="full_width">Ancho completo</string>
+    <string name="delete">Borrar</string>
+    <string name="search">Buscar</string>
+    <string name="go">Ir</string>
+    <string name="send">Enviar</string>
+    <string name="next">Sig.</string>
+    <string name="done">Listo</string>
+    <string name="close">Cerrar</string>
+</resources>

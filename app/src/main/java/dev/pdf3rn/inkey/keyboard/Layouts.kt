@@ -1,0 +1,141 @@
+package dev.pdf3rn.inkey.keyboard
+
+/** Special key codes. Printable keys use the code of their character. */
+object Codes {
+    const val SHIFT = -1
+    const val SYMBOLS = -2
+    const val ALPHA = -3
+    const val ENTER = -4
+    const val DELETE = -5
+    const val SYMBOLS_MORE = -6
+    const val EMOJI = -7
+    const val SPACE = 32
+}
+
+enum class KeyStyle { NORMAL, SPECIAL, ACTION, SPACE }
+
+class Key(
+    val code: Int,
+    val label: String,
+    val width: Float = 1f,
+    val style: KeyStyle = KeyStyle.NORMAL,
+    /** Characters offered on long press, the first one is also the corner hint. */
+    val popup: String = "",
+    val repeatable: Boolean = false,
+    /** Small label in the corner, a hint of what long press gives. */
+    val hint: String = "",
+) {
+    val isLetter: Boolean get() = code > 0 && Character.isLetter(code)
+
+    /** Long-press choices. Separated by spaces when an item is longer than one character. */
+    val popupItems: List<String> =
+        if (popup.contains(' ')) popup.split(' ').filter { it.isNotEmpty() } else popup.map { it.toString() }
+}
+
+class Row(val keys: List<Key>, val indent: Float = 0f)
+
+class Layout(val id: String, val rows: List<Row>, val isLetters: Boolean) {
+    /** Width of the widest row in key units. */
+    val unitWidth: Float = rows.maxOf { r -> r.indent * 2 + r.keys.sumOf { it.width.toDouble() }.toFloat() }
+}
+
+enum class Language(val tag: String) { ES("es"), EN("en") }
+
+/** How the bottom row and a few keys change with the field being edited. */
+data class FieldMode(val email: Boolean = false, val url: Boolean = false)
+
+object Layouts {
+    private val esAccents = mapOf(
+        'a' to "áàâäãåª", 'e' to "éèêëę", 'i' to "íìîï", 'o' to "óòôöõøº", 'u' to "úüùû",
+        'n' to "ñń", 'c' to "çć", 's' to "ß§", 'y' to "ý¥", 'z' to "ž", 'l' to "ł",
+    )
+    private val topDigits = "1234567890"
+
+    private fun letter(c: Char, row: Int, index: Int): Key {
+        val digit = if (row == 0 && index < topDigits.length) topDigits[index].toString() else ""
+        return Key(c.code, c.toString(), popup = digit + (esAccents[c] ?: ""), hint = digit)
+    }
+
+    private fun bottomRow(symbolsKey: Key, mode: FieldMode): Row {
+        val left = when {
+            mode.email -> Key('@'.code, "@")
+            mode.url -> Key('/'.code, "/")
+            else -> Key(','.code, ",", popup = ";:")
+        }
+        val right = when {
+            mode.email || mode.url -> Key('.'.code, ".", popup = ".com .net .org .ar - _")
+            else -> Key('.'.code, ".", popup = "?!,'\"-:;…¿¡()")
+        }
+        return Row(
+            listOf(
+                symbolsKey,
+                Key(Codes.EMOJI, "", style = KeyStyle.SPECIAL),
+                left,
+                Key(Codes.SPACE, "", width = 4f, style = KeyStyle.SPACE),
+                right,
+                Key(Codes.ENTER, "", width = 1.5f, style = KeyStyle.ACTION),
+            ),
+        )
+    }
+
+    private val shiftKey get() = Key(Codes.SHIFT, "", width = 1.5f, style = KeyStyle.SPECIAL)
+    private val deleteKey get() = Key(Codes.DELETE, "", width = 1.5f, style = KeyStyle.SPECIAL, repeatable = true)
+
+    fun letters(language: Language, mode: FieldMode, numberRow: Boolean): Layout {
+        val r1 = "qwertyuiop"
+        val r2 = if (language == Language.ES) "asdfghjklñ" else "asdfghjkl"
+        val r3 = "zxcvbnm"
+        val rows = ArrayList<Row>()
+        if (numberRow) rows.add(Row(topDigits.map { Key(it.code, it.toString()) }))
+        rows.add(Row(r1.mapIndexed { i, c -> letter(c, if (numberRow) 1 else 0, i) }))
+        rows.add(Row(r2.mapIndexed { i, c -> letter(c, 1, i) }, indent = if (r2.length < 10) 0.5f else 0f))
+        rows.add(Row(listOf(shiftKey) + r3.mapIndexed { i, c -> letter(c, 2, i) } + deleteKey))
+        rows.add(bottomRow(Key(Codes.SYMBOLS, "?123", width = 1.5f, style = KeyStyle.SPECIAL), mode))
+        return Layout("letters-${language.tag}", rows, isLetters = true)
+    }
+
+    private fun chars(s: String, popups: Map<Char, String> = emptyMap()): List<Key> =
+        s.map { Key(it.code, it.toString(), popup = popups[it] ?: "") }
+
+    fun symbols(mode: FieldMode): Layout {
+        val popups = mapOf(
+            '1' to "¹½⅓¼", '2' to "²⅔", '3' to "³¾", '0' to "°ⁿ∅", '$' to "€£¥¢₿",
+            '-' to "–—_·", '(' to "[{<", ')' to "]}>", '!' to "¡", '?' to "¿", '"' to "“”«»", '\'' to "‘’", '%' to "‰",
+        )
+        val rows = listOf(
+            Row(chars("1234567890", popups)),
+            Row(chars("@#$_&-+()/", popups)),
+            Row(listOf(Key(Codes.SYMBOLS_MORE, "=\\<", width = 1.5f, style = KeyStyle.SPECIAL)) + chars("*\"':;!?", popups) + deleteKey),
+            bottomRow(Key(Codes.ALPHA, "ABC", width = 1.5f, style = KeyStyle.SPECIAL), mode),
+        )
+        return Layout("symbols", rows, isLetters = false)
+    }
+
+    fun symbolsMore(mode: FieldMode): Layout {
+        val rows = listOf(
+            Row(chars("~`|•√π÷×¶∆")),
+            Row(chars("£€¥¢^°={}\\")),
+            Row(listOf(Key(Codes.SYMBOLS, "?123", width = 1.5f, style = KeyStyle.SPECIAL)) + chars("%©®™✓[]") + deleteKey),
+            bottomRow(Key(Codes.ALPHA, "ABC", width = 1.5f, style = KeyStyle.SPECIAL), mode),
+        )
+        return Layout("symbols-more", rows, isLetters = false)
+    }
+
+    fun numbers(phone: Boolean): Layout {
+        fun k(c: String, popup: String = "") = Key(c[0].code, c, width = 1f, popup = popup)
+        val rows = listOf(
+            Row(listOf(k("1"), k("2"), k("3"), k(if (phone) "(" else "-", if (phone) ")" else ""))),
+            Row(listOf(k("4"), k("5"), k("6"), k(if (phone) "+" else ","))),
+            Row(listOf(k("7"), k("8"), k("9"), deleteKey.let { Key(it.code, "", 1f, KeyStyle.SPECIAL, repeatable = true) })),
+            Row(
+                listOf(
+                    k(if (phone) "*" else ".", if (phone) "#" else ""),
+                    k("0", if (phone) "+" else ""),
+                    Key(Codes.SPACE, "", 1f, KeyStyle.SPACE),
+                    Key(Codes.ENTER, "", 1f, KeyStyle.ACTION),
+                ),
+            ),
+        )
+        return Layout(if (phone) "phone" else "numbers", rows, isLetters = false)
+    }
+}
