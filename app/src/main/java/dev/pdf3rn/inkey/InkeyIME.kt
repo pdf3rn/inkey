@@ -175,6 +175,13 @@ class InkeyIME : InputMethodService(),
         updateWindowLayout()
     }
 
+    override fun setInputView(view: View?) {
+        super.setInputView(view)
+        // The view only gets its layout params here; without this it could sit at the top of
+        // the screen until the next fullscreen check.
+        updateWindowLayout()
+    }
+
     /** Makes the keyboard window, its input area and the input view as tall as the screen. */
     private fun updateWindowLayout() {
         val w = window?.window ?: return
@@ -194,10 +201,10 @@ class InkeyIME : InputMethodService(),
             }
         }
         view.layoutParams?.let { lp ->
-            if (lp.height != height) {
-                lp.height = height
-                view.layoutParams = lp
-            }
+            lp.height = height
+            if (lp is FrameLayout.LayoutParams) lp.gravity = Gravity.BOTTOM
+            if (lp is LinearLayout.LayoutParams) lp.gravity = Gravity.BOTTOM
+            view.layoutParams = lp
         }
     }
 
